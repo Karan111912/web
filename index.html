@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PRIME | Creative Developer & Tech Analyst</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=JetBrains+Mono&display=swap');
+
+        :root {
+            --bg-dark: #050505;
+            --accent: #22d3ee;
+            --secondary: #818cf8;
+            --glass: rgba(255, 255, 255, 0.03);
+            --border: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            cursor: none !important;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: #e2e8f0;
+            font-family: 'Outfit', sans-serif;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        #cursor {
+            width: 20px;
+            height: 20px;
+            background: var(--accent);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            transition: transform 0.15s ease-out, background 0.3s;
+            mix-blend-mode: difference;
+        }
+
+        #cursor-outline {
+            width: 40px;
+            height: 40px;
+            border: 1px solid var(--accent);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9998;
+            transition: all 0.2s ease-out;
+        }
+
+        .mesh-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 10% 20%, rgba(34, 211, 238, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(129, 140, 248, 0.08) 0%, transparent 40%);
+            z-index: -1;
+        }
+
+        #progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            background: linear-gradient(to right, var(--accent), var(--secondary));
+            z-index: 1000;
+            width: 0%;
+        }
+
+        .glass {
+            background: var(--glass);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        .glass:hover {
+            background: rgba(255, 255, 255, 0.06);
+            border-color: var(--accent);
+            transform: translateY(-5px);
+        }
+
+        .nav-active {
+            color: var(--accent) !important;
+            background: rgba(34, 211, 238, 0.1);
+            border-radius: 999px;
+        }
+
+        .hero-title {
+            font-size: clamp(3rem, 10vw, 8rem);
+            line-height: 0.9;
+            font-weight: 800;
+            letter-spacing: -0.05em;
+        }
+
+        .text-glow {
+            text-shadow: 0 0 30px rgba(34, 211, 238, 0.3);
+        }
+
+        .project-card {
+            position: relative;
+            overflow: hidden;
+            border-radius: 28px;
+            background: #0a0a0a;
+            border: 1px solid var(--border);
+        }
+
+        .project-image-container {
+            position: relative;
+            height: 280px;
+            overflow: hidden;
+        }
+
+        .project-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        .project-card:hover .project-image {
+            transform: scale(1.08);
+        }
+
+        .project-content {
+            padding: 24px;
+            background: linear-gradient(to bottom, transparent, #0a0a0a 20%);
+        }
+
+        .btn-glow {
+            position: relative;
+            background: white;
+            color: black;
+            font-weight: 600;
+            padding: 1rem 2.5rem;
+            border-radius: 12px;
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+
+        .btn-glow:hover {
+            box-shadow: 0 0 25px rgba(34, 211, 238, 0.4);
+            transform: scale(1.05);
+        }
+
+        .tech-badge {
+            background: rgba(255,255,255,0.05);
+            padding: 4px 12px;
+            border-radius: 99px;
+            font-size: 0.75rem;
+            border: 1px solid rgba(255,255,255,0.1);
+            color: var(--accent);
+        }
+
+        .timeline-item::after {
+            content: '';
+            position: absolute;
+            left: -9px;
+            top: 0;
+            width: 18px;
+            height: 18px;
+            background: var(--accent);
+            border-radius: 50%;
+            box-shadow: 0 0 15px var(--accent);
+        }
+
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: var(--bg-dark); }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+    </style>
+</head>
+<body>
+
+    <div id="progress-bar"></div>
+    <div id="cursor"></div>
+    <div id="cursor-outline"></div>
+    <div class="mesh-bg"></div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-8 left-0 right-0 z-50 flex justify-center px-6">
+        <div class="glass flex items-center px-6 py-2 rounded-full space-x-6">
+            <span class="font-black text-2xl tracking-tighter text-white mr-4">PRIME</span>
+            <div class="hidden md:flex items-center space-x-2">
+                <a href="#home" class="nav-link px-4 py-1.5 text-sm font-medium hover:text-white transition-colors">Home</a>
+                <a href="#about" class="nav-link px-4 py-1.5 text-sm font-medium hover:text-white transition-colors">About</a>
+                <a href="#services" class="nav-link px-4 py-1.5 text-sm font-medium hover:text-white transition-colors">Services</a>
+                <a href="#projects" class="nav-link px-4 py-1.5 text-sm font-medium hover:text-white transition-colors">Work</a>
+                <a href="#experience" class="nav-link px-4 py-1.5 text-sm font-medium hover:text-white transition-colors">Story</a>
+                <a href="#contact" class="nav-link px-4 py-1.5 text-sm font-medium hover:text-white transition-colors">Contact</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="min-h-screen flex flex-col items-center justify-center px-6 pt-20 relative">
+        <div class="inline-flex items-center space-x-2 bg-white/5 border border-white/10 px-4 py-1.5 rounded-full mb-8" data-aos="fade-down">
+            <span class="relative flex h-2 w-2">
+                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75"></span>
+                <span class="relative inline-flex rounded-full h-2 w-2 bg-cyan-500"></span>
+            </span>
+            <span class="text-xs font-semibold tracking-widest uppercase opacity-70">Architecting Future Web</span>
+        </div>
+        
+        <h1 class="hero-title text-center mb-10" data-aos="zoom-out" data-aos-delay="200">
+            CRAFTING <span class="text-gradient text-glow">DIGITAL</span><br>
+            <span class="text-white/20">INTELLIGENCE</span>
+        </h1>
+
+        <p class="max-w-2xl text-center text-slate-400 text-lg md:text-xl mb-12 leading-relaxed" data-aos="fade-up" data-aos-delay="400">
+            A Senior Software Architect specializing in <span class="text-white">high-frequency trading systems</span> and 
+            <span class="text-white">scalable cloud infrastructures</span>. Turning complex logic into seamless experiences.
+        </p>
+
+        <div class="flex flex-wrap justify-center gap-6" data-aos="fade-up" data-aos-delay="600">
+            <a href="#projects" class="btn-glow text-center">Explore Work</a>
+            <!-- LinkedIn link kahan dalni hai: href="#" ki jagah apna profile link dalein -->
+            <a href="https://linkedin.com/in/YOUR_PROFILE" target="_blank" class="glass px-10 py-4 rounded-xl font-semibold hover:border-white/40">Connect on LinkedIn</a>
+        </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section class="py-24 bg-white/[0.02] border-y border-white/5">
+        <div class="max-w-7xl mx-auto px-6 grid grid-cols-2 md:grid-cols-4 gap-12 text-center">
+            <div data-aos="fade-up">
+                <div class="text-5xl font-bold mb-2 text-cyan-400">03+</div>
+                <div class="text-xs uppercase tracking-widest text-slate-500">Years Experience</div>
+            </div>
+            <div data-aos="fade-up" data-aos-delay="100">
+                <div class="text-5xl font-bold mb-2 text-purple-400">50+</div>
+                <div class="text-xs uppercase tracking-widest text-slate-500">Projects Deployed</div>
+            </div>
+            <div data-aos="fade-up" data-aos-delay="200">
+                <div class="text-5xl font-bold mb-2 text-cyan-400">10M+</div>
+                <div class="text-xs uppercase tracking-widest text-slate-500">API Requests</div>
+            </div>
+            <div data-aos="fade-up" data-aos-delay="300">
+                <div class="text-5xl font-bold mb-2 text-purple-400">99.9%</div>
+                <div class="text-xs uppercase tracking-widest text-slate-500">Uptime Rate</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Services Section -->
+    <section id="services" class="py-32 px-6 max-w-7xl mx-auto">
+        <h2 class="text-5xl font-black mb-16" data-aos="fade-up">MY EXPERTISE.</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <!-- Service 1 -->
+            <div class="glass p-10 rounded-[40px]" data-aos="fade-up">
+                <div class="w-16 h-16 bg-cyan-400/10 rounded-2xl flex items-center justify-center mb-8">
+                    <i class="fa-solid fa-code text-cyan-400 text-3xl"></i>
+                </div>
+                <h3 class="text-2xl font-bold mb-4 text-white">Custom Web Apps</h3>
+                <p class="text-slate-400 leading-relaxed">Developing high-performance, responsive web applications using React and Next.js for scalable business growth.</p>
+            </div>
+            <!-- Service 2 -->
+            <div class="glass p-10 rounded-[40px]" data-aos="fade-up" data-aos-delay="100">
+                <div class="w-16 h-16 bg-purple-400/10 rounded-2xl flex items-center justify-center mb-8">
+                    <i class="fa-solid fa-microchip text-purple-400 text-3xl"></i>
+                </div>
+                <h3 class="text-2xl font-bold mb-4 text-white">AI Integration</h3>
+                <p class="text-slate-400 leading-relaxed">Infusing Large Language Models and custom neural networks into existing platforms to automate complex workflows.</p>
+            </div>
+            <!-- Service 3 -->
+            <div class="glass p-10 rounded-[40px]" data-aos="fade-up" data-aos-delay="200">
+                <div class="w-16 h-16 bg-green-400/10 rounded-2xl flex items-center justify-center mb-8">
+                    <i class="fa-solid fa-cloud-arrow-up text-green-400 text-3xl"></i>
+                </div>
+                <h3 class="text-2xl font-bold mb-4 text-white">Cloud Architecture</h3>
+                <p class="text-slate-400 leading-relaxed">Designing robust AWS/GCP infrastructures that handle massive traffic with zero downtime and iron-clad security.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="py-32 px-6 max-w-7xl mx-auto">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-24 items-start">
+            <div data-aos="fade-right">
+                <h2 class="text-6xl font-extrabold mb-8 leading-tight">Solving <span class="text-cyan-400">Real</span><br>Problems.</h2>
+                <div class="space-y-6 text-slate-400 text-lg leading-relaxed">
+                    <p>I specialize in bridging the gap between <span class="text-white">complex mathematical algorithms</span> and <span class="text-white">intuitive user interfaces</span>. My philosophy is simple: technology should be invisible yet powerful.</p>
+                    <p>My approach is strictly data-driven. Every feature I build starts with a 'Why' and ends with a measurable 'Impact'. Performance is my baseline.</p>
+                </div>
+                
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-12">
+                    <div class="glass p-5 rounded-2xl">
+                        <div class="flex items-center mb-3 text-cyan-400">
+                            <i class="fa-brands fa-react text-xl mr-3"></i>
+                            <span class="font-bold text-white">Frontend Mastery</span>
+                        </div>
+                        <p class="text-xs text-slate-500">Next.js 14, TailwindCSS, TypeScript</p>
+                    </div>
+                    <div class="glass p-5 rounded-2xl">
+                        <div class="flex items-center mb-3 text-green-400">
+                            <i class="fa-brands fa-node-js text-xl mr-3"></i>
+                            <span class="font-bold text-white">Backend Systems</span>
+                        </div>
+                        <p class="text-xs text-slate-500">Node.js, GoLang, FastAPI, Microservices</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Terminal Visual -->
+            <div class="relative sticky top-32 glass rounded-3xl p-6 border-white/10" data-aos="fade-left">
+                <div class="flex space-x-2 mb-6">
+                    <div class="w-3 h-3 rounded-full bg-red-500"></div>
+                    <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
+                    <div class="w-3 h-3 rounded-full bg-green-500"></div>
+                </div>
+                <div class="font-mono text-sm space-y-2">
+                    <p class="text-green-400">prime@system:~$ <span class="text-white">cat intro.sh</span></p>
+                    <p class="text-slate-400"># Initializing creative engine...</p>
+                    <p class="text-cyan-400">Status: <span class="text-white">Online and ready.</span></p>
+                    <p class="text-purple-400">Specialty: <span class="text-white">Fullstack Engineering</span></p>
+                    <p class="text-yellow-400">Location: <span class="text-white">Remote / Metaverse</span></p>
+                    <div class="mt-4 pt-4 border-t border-white/5 flex items-center">
+                        <span class="w-2 h-5 bg-cyan-400 animate-pulse"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Work Section -->
+    <section id="projects" class="py-32 px-6 max-w-7xl mx-auto">
+        <div class="flex flex-col md:flex-row justify-between items-end mb-20 gap-8">
+            <div data-aos="fade-up">
+                <h2 class="text-7xl font-black mb-4 tracking-tighter">PROJECTS.</h2>
+                <p class="text-slate-500 text-lg">Live systems currently serving users worldwide.</p>
+            </div>
+            <div class="w-full md:w-auto" data-aos="fade-up">
+                <input type="text" id="projectSearch" onkeyup="searchProjects()" placeholder="Search technologies..." class="glass pl-8 pr-6 py-4 rounded-2xl w-full md:w-96 outline-none focus:border-cyan-400/50">
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-12" id="projectGrid">
+            <!-- Project 1 -->
+            <div class="project-card group" data-aos="fade-up">
+                <div class="project-image-container">
+                    <img src="https://i.imgur.com/bQxc5IK.jpeg" alt="JARVIS" class="project-image">
+                    <div class="absolute inset-0 bg-black/40 group-hover:bg-black/10 transition-all"></div>
+                </div>
+                <div class="project-content">
+                    <h3 class="text-3xl font-bold mb-2">JARVIS</h3>
+                    <p class="text-slate-400 mb-6">AI-driven customer relations for enterprise clients with predictive churn analysis.</p>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="tech-badge">Next.js</span>
+                        <span class="tech-badge">Python</span>
+                        <span class="tech-badge">AWS</span>
+                    </div>
+                </div>
+            </div>
+            <!-- Project 2 -->
+            <div class="project-card group" data-aos="fade-up" data-aos-delay="100">
+                <div class="project-image-container">
+                    <img src="https://i.imgur.com/rpwbzi3.png" alt="Apex Trader" class="project-image">
+                    <div class="absolute inset-0 bg-black/40 group-hover:bg-black/10 transition-all"></div>
+                </div>
+                <div class="project-content">
+                    <h3 class="text-3xl font-bold mb-2">JARVIS 2</h3>
+                    <p class="text-slate-400 mb-6">Ultra-low latency crypto dashboard for professional trading groups.</p>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="tech-badge">GoLang</span>
+                        <span class="tech-badge">Redis</span>
+                        <span class="tech-badge">Tailwind</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Experience Timeline Section -->
+    <section id="experience" class="py-32 px-6 bg-white/[0.01]">
+        <div class="max-w-4xl mx-auto">
+            <h2 class="text-5xl font-black mb-16 text-center" data-aos="fade-up">CAREER TIMELINE.</h2>
+            <div class="border-l-2 border-white/10 ml-4 space-y-16 py-8">
+                <!-- Exp 1 -->
+                <div class="relative pl-12 timeline-item" data-aos="fade-up">
+                    <span class="text-cyan-400 text-sm font-mono mb-2 block">2023 - PRESENT</span>
+                    <h3 class="text-2xl font-bold text-white">Lead Architect @ TechNova</h3>
+                    <p class="text-slate-400 mt-2">Managing a team of 15 developers to build modern SaaS solutions and overseeing microservice migrations.</p>
+                </div>
+                <!-- Exp 2 -->
+                <div class="relative pl-12 timeline-item" data-aos="fade-up">
+                    <span class="text-cyan-400 text-sm font-mono mb-2 block">2021 - 2023</span>
+                    <h3 class="text-2xl font-bold text-white">Fullstack Developer @ WebFlow Inc</h3>
+                    <p class="text-slate-400 mt-2">Specialized in React.js performance optimization and high-traffic e-commerce storefronts.</p>
+                </div>
+                <!-- Exp 3 -->
+                <div class="relative pl-12 timeline-item" data-aos="fade-up">
+                    <span class="text-cyan-400 text-sm font-mono mb-2 block">2020 - 2021</span>
+                    <h3 class="text-2xl font-bold text-white">Junior Software Engineer @ StartUp Hub</h3>
+                    <p class="text-slate-400 mt-2">Initial journey into cloud deployments and building robust RESTful APIs with Node.js.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials -->
+    <section class="py-32 px-6 max-w-7xl mx-auto">
+        <h2 class="text-5xl font-black mb-16 text-center" data-aos="fade-up">TRUSTED BY LEADERS.</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div class="glass p-12 rounded-[50px]" data-aos="fade-right">
+                <i class="fa-solid fa-quote-left text-cyan-400 text-4xl mb-6"></i>
+                <p class="text-xl italic text-slate-300 mb-8 leading-relaxed">"The level of technical depth and creative vision brought to our project was truly world-class. A rare talent who understands both business and code."</p>
+                <div class="flex items-center">
+                    <div class="w-12 h-12 bg-white/10 rounded-full mr-4"></div>
+                    <div>
+                        <div class="font-bold text-white">Demo</div>
+                        <div class="text-xs text-slate-500 uppercase tracking-widest">CEO @ FutureLabs</div>
+                    </div>
+                </div>
+            </div>
+            <div class="glass p-12 rounded-[50px]" data-aos="fade-left">
+                <i class="fa-solid fa-quote-left text-purple-400 text-4xl mb-6"></i>
+                <p class="text-xl italic text-slate-300 mb-8 leading-relaxed">"Delivered a complex financial system 2 weeks ahead of schedule. Performance metrics improved by 40% after the architectural redesign."</p>
+                <div class="flex items-center">
+                    <div class="w-12 h-12 bg-white/10 rounded-full mr-4"></div>
+                    <div>
+                        <div class="font-bold text-white">Demo</div>
+                        <div class="text-xs text-slate-500 uppercase tracking-widest">CTO @ FinTech Global</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="py-32 px-6">
+        <div class="max-w-5xl mx-auto glass p-12 md:p-24 rounded-[60px] relative overflow-hidden" data-aos="zoom-in">
+            <div class="absolute top-0 right-0 w-64 h-64 bg-cyan-500/10 blur-[100px]"></div>
+            <div class="relative z-10 text-center">
+                <h2 class="text-6xl md:text-8xl font-black mb-8 leading-none tracking-tighter uppercase">LET'S BUILD<br><span class="text-gradient">THE FUTURE.</span></h2>
+                <p class="text-slate-400 text-xl mb-12 max-w-2xl mx-auto">Open for high-impact roles, strategic consulting, and bespoke development projects.</p>
+                <div class="flex flex-wrap justify-center gap-6">
+                    <!-- Email link: href="mailto:apkaemail@domain.com" -->
+                    <a href="mailto:hello@prime.pro" class="btn-glow px-12 py-5 text-lg flex items-center">
+                        <i class="fa-solid fa-paper-plane mr-3"></i> Get in Touch
+                    </a>
+                    <div class="flex items-center space-x-4 px-8 py-5 glass rounded-2xl border-white/10">
+                        <!-- Github link: href="apka_github_link" -->
+                        <a href="https://github.com/YOUR_USERNAME" target="_blank" class="hover:text-cyan-400 transition-all"><i class="fa-brands fa-github text-3xl"></i></a>
+                        <!-- X/Twitter link: href="apka_x_link" -->
+                        <a href="https://twitter.com/YOUR_HANDLE" target="_blank" class="hover:text-cyan-400 transition-all"><i class="fa-brands fa-x-twitter text-3xl"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="py-12 text-center border-t border-white/5">
+        <div class="mb-6 opacity-30 font-black tracking-[0.5em] text-sm text-white uppercase"></div>
+        <div class="text-slate-600 text-xs tracking-widest uppercase">
+            &copy;  PRIME 
+        </div>
+    </footer>
+
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        const cursor = document.getElementById('cursor');
+        const outline = document.getElementById('cursor-outline');
+
+        window.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+            outline.animate({
+                left: e.clientX - 20 + 'px',
+                top: e.clientY - 20 + 'px'
+            }, { duration: 400, fill: 'forwards' });
+        });
+
+        document.querySelectorAll('a, button, input, .project-card, .glass').forEach(el => {
+            el.addEventListener('mouseenter', () => {
+                cursor.style.transform = 'scale(3)';
+                cursor.style.background = 'rgba(255,255,255,0.2)';
+            });
+            el.addEventListener('mouseleave', () => {
+                cursor.style.transform = 'scale(1)';
+                cursor.style.background = '#22d3ee';
+            });
+        });
+
+        window.addEventListener('scroll', () => {
+            const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrolled = (winScroll / height) * 100;
+            document.getElementById("progress-bar").style.width = scrolled + "%";
+
+            // Nav active state logic
+            let current = "";
+            const sections = document.querySelectorAll("section");
+            sections.forEach((section) => {
+                const sectionTop = section.offsetTop;
+                if (pageYOffset >= sectionTop - 250) {
+                    current = section.getAttribute("id");
+                }
+            });
+
+            document.querySelectorAll(".nav-link").forEach((a) => {
+                a.classList.remove("nav-active");
+                if (a.getAttribute("href") === `#${current}`) {
+                    a.classList.add("nav-active");
+                }
+            });
+        });
+
+        function searchProjects() {
+            let input = document.getElementById('projectSearch').value.toLowerCase();
+            let cards = document.getElementsByClassName('project-card');
+            for (let i = 0; i < cards.length; i++) {
+                let tags = cards[i].querySelector('.project-content').innerText.toLowerCase();
+                cards[i].style.display = (tags.includes(input)) ? "" : "none";
+            }
+        }
+
+        AOS.init({
+            duration: 1000,
+            once: true,
+            offset: 100
+        });
+    </script>
+</body>
+</html>
